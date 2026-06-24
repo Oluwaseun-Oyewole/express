@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: pg_express_container
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: express
+    ports:
+      - "5432:5432"
+    volumes:
+      - express_data:/var/lib/postgresql/data
+    networks:
+      - express
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d express"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin_express_container
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8080:80"
+    networks:
+      - express
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+networks:
+  express:
+    driver: bridge
+
+volumes:
+  express_data:
